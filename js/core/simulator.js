@@ -11,6 +11,7 @@ import { extraHappens } from './cashflows.js';
  * - after that, the monthly spending comes out of cash first, then investments;
  * - pensions, extra income and other capital land in cash (so what a pension
  *   leaves over piles up there); extra expenses are paid like spending;
+ * - web only: extra income and other capital marked `invest` go into investments instead;
  * - selling investments costs tax on the gain part of what is sold.
  *
  * Tax is charged on gains as the tax office sees them (not inflation-adjusted),
@@ -56,12 +57,15 @@ export function simulate(plan, today, returns = null) {
   // Other capital that is already available simply counts as cash from the start.
   let cash = Math.max(plan.cash, 0);
   let already = 0;
+  let alreadyInvested = 0;   // web only: other capital marked "invest this money"
   for (const { item, available } of capitals) {
-    if (available <= todayIndex) already += Math.max(item.amount, 0);
+    if (available > todayIndex) continue;
+    if (item.invest) alreadyInvested += Math.max(item.amount, 0); else already += Math.max(item.amount, 0);
   }
   cash += already;
 
   let invested = Math.max(plan.invested, 0);
+  if (alreadyInvested > 0) invested += alreadyInvested;
   // For tax, today's value is the starting point: only gains from now on are taxed.
   let basis = invested;
 
@@ -88,6 +92,7 @@ export function simulate(plan, today, returns = null) {
     // 1. Money coming in goes to cash.
     const marks = [];
     let income = 0;
+    let toInvest = 0;   // web only: money coming in that is marked "invest this money"
     for (const { pension, start } of pensions) {
       if (dateIndex >= start && pension.monthly > 0) {
         income += pension.monthly;
@@ -98,14 +103,16 @@ export function simulate(plan, today, returns = null) {
     }
     for (const { item, available } of capitals) {
       if (available === dateIndex && month > 0 && item.amount > 0) {
-        income += item.amount;
+        if (item.invest) toInvest += item.amount; else income += item.amount;
         marks.push({ kind: 'income', id: `${item.id}`, name: item.name, amount: item.amount });
       }
     }
     let extraSpending = 0;
     for (const item of plan.extras) {
       if (item.amount > 0 && extraHappens(item, dateIndex)) {
-        if (item.isIncome) income += item.amount; else extraSpending += item.amount;
+        if (!item.isIncome) extraSpending += item.amount;
+        else if (item.invest) toInvest += item.amount;
+        else income += item.amount;
         marks.push({
           kind: item.isIncome ? 'income' : 'expense', id: `${item.id}-${month}`, name: item.name, amount: item.amount,
         });
@@ -113,6 +120,12 @@ export function simulate(plan, today, returns = null) {
     }
     cash += income;
     row.income += income;
+    if (toInvest > 0) {
+      // Bought today at today's price: like savings, only its later gains are taxed.
+      invested += toInvest;
+      basis += toInvest;
+      row.income += toInvest;
+    }
 
     // 2. While working, save.
     const working = month < stopOffset;

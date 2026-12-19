@@ -42,10 +42,21 @@ const icons = {
   reset: () => [s('path', { d: 'M5 12a7 7 0 1 0 2.200-5.100', ...line }), s('path', { d: 'M4.500 4v4h4', ...line })],
   data: () => [s('path', { d: 'M5 7h14M5 12h14M5 17h9', ...line })],
   chart: () => [s('path', { d: 'M4 5v14h16', ...line }), s('path', { d: 'M8 15l3.500-4 3 2.500L19 8', ...line })],
+  trash: () => [s('path', { d: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4.500h6V7', ...line })],
+  plus: () => [s('path', { d: 'M12 5v14M5 12h14', ...line })],
+  // A softer warning: a circle instead of a triangle.
+  caution: () => [s('circle', { cx: 12, cy: 12, r: 10, fill: 'currentColor' }), s('path', { d: 'M12 7v6', ...cut }), s('circle', { cx: 12, cy: 16.500, r: 1.200, fill: 'var(--card)' })],
+  share: () => [s('path', { d: 'M12 15V4M8 7.500 12 3.500l4 4', ...line }), s('path', { d: 'M6 11H5v9h14v-9h-1', ...line })],
+  pencil: () => [s('path', { d: 'M4 20l1-4L16 5l3 3L8 19Z', ...line })],
+  check: () => [s('path', { d: 'M5 12.500l4.500 4.500L19 7', ...line })],
+  dice: () => [
+    s('rect', { x: 4, y: 4, width: 16, height: 16, rx: 3, ...line }),
+    ...[[8.500, 8.500], [15.500, 8.500], [12, 12], [8.500, 15.500], [15.500, 15.500]].map(([cx, cy]) => s('circle', { cx, cy, r: 1.200, fill: 'currentColor' })),
+  ],
   chevron: () => [s('path', { d: 'M9 6l6 6-6 6', ...line })],
 };
 
-/** A small picture: 'good', 'warning', 'globe', 'reset', 'data', 'chart', 'chevron'. */
+/** A small picture: 'good', 'warning', 'globe', 'reset', 'data', 'chart', 'trash', 'plus', 'chevron'. */
 export function icon(name, size = 20) {
   return s('svg', { viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': 'true', class: `icon icon-${name}` }, icons[name]());
 }

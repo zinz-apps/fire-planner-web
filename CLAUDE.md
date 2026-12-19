@@ -26,11 +26,14 @@ File semplici: niente da installare, niente da "costruire".
 - `js/i18n/` — le lingue: `strings.js` (copiato dal catalogo Mac con `python3 tools/strings.py`, mai a
   mano), `extra.js` (i pochissimi testi che servono solo al web, es. i nomi delle due schede),
   `lang.js` (lingua scelta e funzione `L("testo inglese", valori…)`).
-- `js/app/` — la schermata: `main.js` (mette insieme tutto), `inputs.js` (i dati), `results.js`
-  (esito, tre numeri, tabella), `chart.js` (grafico), `wording.js` (frasi di esito), `storage.js`
-  (salvataggio sul dispositivo), `dom.js` (attrezzi e icone). Aspetto in `css/app.css`.
+- `js/app/` — la schermata: `main.js` (mette insieme tutto), `inputs.js` (i dati e le liste),
+  `scenarios-view.js` (scenari), `results.js` (esito, numeri, tabella, vista Monte Carlo), `chart.js`
+  (grafico e ventaglio), `stress.js` + `stress-worker.js` (Monte Carlo calcolato in sottofondo),
+  `report.js` (report: contenuto, Markdown, PDF), `wording.js` (frasi), `storage.js` (salvataggio sul
+  dispositivo), `dom.js` (attrezzi e icone). Aspetto in `css/app.css` (in fondo: il report su carta).
+- `js/pro.js` — il cancello delle funzioni Pro (vedi sotto).
 - `tests/` — il confronto con il Mac: `golden.json` (i risultati del Mac), `compare.js` (il confronto),
-  `index.html` (la pagina «UGUALE / DIVERSO»).
+  `index.html` (la pagina «UGUALE / DIVERSO»), `report.html` (un report di prova: stampandola si vede il PDF).
 - `tools/golden/` — fa produrre al calcolo vero del Mac i risultati dei piani di prova.
 
 ## Provare e controllare
@@ -52,8 +55,18 @@ File semplici: niente da installare, niente da "costruire".
 - Fasi di mercato: la % sostituisce il rendimento di base (non si somma); quelle sovrapposte o con
   date invertite restano in lista con un avviso ma il calcolo le ignora. Nel Monte Carlo non contano.
 - Pensioni, entrate extra e altro capitale entrano nel Cash; le spese extra escono come la spesa normale.
+- **Solo web, per ora:** entrate extra e altro capitale hanno la spunta «Investi questi soldi» (campo
+  `invest`). Spenta = Liquidità, identico al Mac. Accesa = l'importo entra nell'Investito e si tassano
+  solo i guadagni successivi. Il Mac non ce l'ha: quando si aggiunge là (deciso: più avanti), usare lo
+  stesso campo `invest` e far confrontare anche questi casi. Controlli in `tests/compare.js`
+  (`checkInvestOption`). I suoi testi sono in `js/i18n/extra.js`.
 - Monte Carlo: 1.000 casi, stesso «seme» finché non si preme Ricalcola.
-- Confronto scenari: massimo 3 curve.
+- Confronto scenari: massimo 3 curve. Gli scenari si salvano col piano dentro (`{id, name, plan}`), non
+  nella forma «impacchettata» del Mac: tra le due app non c'è scambio di file, per ora.
+- PDF: nessuna libreria. `report.js` impagina il report in `#print-report` e apre la stampa del
+  dispositivo, dove «Salva come PDF» crea il file (il nome viene dal titolo della pagina).
+- Report: lo stress test ha una parte sua con frase, cinque righe e ventaglio (richiesta dell'utente;
+  sul Mac sono solo cinque righe tra i gruppi).
 - I dati salvati hanno la stessa forma di quelli dell'app Mac; un campo nuovo ha sempre un valore di
   default, così i dati già salvati non si perdono.
 - Lingue: inglese di riserva, italiano e spagnolo. I testi vengono dal catalogo dell'app Mac, non si
@@ -66,12 +79,18 @@ File semplici: niente da installare, niente da "costruire".
 - Schermata: sotto i 900 px una colonna con due schede in basso («I tuoi dati», «Risultati») e in cima
   ai dati la riga di esito sempre visibile; sopra, due colonne come sul Mac. Ogni modifica passa da
   `app.change()` (salva e ridisegna). I campi non si ricostruiscono mentre si scrive: `sync()`.
+- Niente deve allargare la pagina oltre lo schermo: su Android una barra in alto troppo larga ha
+  spinto fuori la scheda «Risultati» e il menu lingua. Provare sempre a 360 e 320 px di larghezza, in
+  inglese con lingua «Automatic (system)» (il testo più lungo). Sotto i 620 px la barra ha solo icone.
+- Mai passare `condizione && elemento` direttamente a `replaceChildren`: se è falso scrive «false»
+  sulla pagina. Usare `h(...)`, che lo scarta, o `.filter(Boolean)`.
 - Interfaccia "for dummies": pulita, comoda da computer e da telefono in verticale.
 
 ## Predisposizione Pro
 Per il lancio è tutto gratis. Le funzioni avanzate (Monte Carlo, confronto scenari, export del report
-in PDF e in Markdown) chiedono il permesso in un unico punto del codice, che per ora risponde sempre «sì». In futuro lì si
-metterà un codice di sblocco una tantum, senza toccare il resto.
+in PDF e in Markdown) chiedono il permesso a `canUse("…")` in `js/pro.js`, che per ora risponde sempre
+«sì». In futuro il codice di sblocco una tantum si mette lì e solo lì (le istruzioni sono nel file).
+Una funzione Pro nuova deve passare da `canUse` prima di fare qualsiasi cosa.
 
 ## Pubblicazione
 Alla fine tutto va su GitHub: `https://github.com/zinz-apps/fire-planner-web.git`.
@@ -88,12 +107,22 @@ Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successiv
    combinazioni di formato (en_GB, en_IT) sono «QUASI»: tabelle del browser, non errori nostri.
    Stress test da 1.000 casi in circa un decimo di secondo sul Mac.
    Non ancora ricopiato: `Scenarios` (arriva col passo 4).
-2. **Fatto, da provare dall'utente (computer e telefono):** schermata base. Dati (nascita, stop,
-   età finale, Investito, Cash, risparmi, spese, cambio di spesa più avanti, cursori, valuta), riga
-   di esito, tre numeri chiave, grafico (dito o mouse per leggere un mese), tabella anno per anno,
+2. **Fatto, provato dall'utente sul telefono e salvato (commit):** schermata base. Dati, riga di
+   esito, tre numeri chiave, grafico (dito o mouse per leggere un mese), tabella anno per anno,
    3 lingue + automatica, «Torna all'esempio» con conferma, salvataggio automatico, chiaro/scuro.
-   Il grafico disegna già fasce delle fasi e segni degli eventi (serviranno al passo 3).
-   Provato solo nell'anteprima (Chrome); non ancora su un telefono vero né su Safari.
-3. Da fare: fasi di mercato, pensioni, extra, altro capitale, cambio di spesa.
-4. Da fare: scenari e confronto, Monte Carlo, export PDF e Markdown, predisposizione Pro.
+3. **Fatto, da provare dall'utente:** fasi di mercato, pensioni, entrate e spese extra, altro capitale
+   (liste in `inputs.js`, `listSection`: una scheda per voce, «Aggiungi…», cestino). Stesso ordine
+   del Mac: altro capitale dopo «Cosa hai oggi»; fasi, pensioni ed extra dopo le ipotesi. Sul grafico
+   fasce delle fasi e segni ◆ ▲ ■ con legenda; nel riquadro del mese anche eventi vicini e fase.
+   Diverso dal Mac: accanto alla % della fase c'è un pulsante «±» (il tastierino del telefono non ha
+   il meno) e «Totale / All'anno» sta su una riga sua.
+   Aggiunta su richiesta la spunta «Investi questi soldi» (vedi regole).
+   Provato solo nell'anteprima (Chrome).
+4. **Fatto, da provare dall'utente:** scenari in cima ai dati (salva, aggiorna, riapri con conferma,
+   rinomina, elimina, spunta per confrontare fino a 3 curve), selettore Piano / Monte Carlo (ventaglio,
+   tre casi, cursore oscillazione, Ricalcola), «Esporta report» in PDF e Markdown (con scenari a
+   confronto e riepilogo dello stress test), cancello Pro.
+   Controllato: PDF generato da Chrome sul Mac (3 pagine, corretto). Non provati: stampa/PDF e
+   condivisione del Markdown su iPhone e Android veri; Monte Carlo su un telefono lento.
+   Passi 3 e 4 non ancora salvati (commit).
 5. Da fare: installabile e offline, poi pubblicazione su GitHub (decidere dove ospitarla).

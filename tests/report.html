@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prova del report</title>
+<link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+<!-- Builds the report of a trial plan: print this page to see the PDF, read the box for the Markdown. -->
+<pre id="markdown" style="white-space:pre-wrap;padding:16px;font-size:13px"></pre>
+<div id="print-report"></div>
+<script type="module">
+import { applyLanguage } from '../js/i18n/lang.js';
+import { defaultPlan } from '../js/core/plan.js';
+import { simulate } from '../js/core/simulator.js';
+import { monteCarlo } from '../js/core/montecarlo.js';
+import { newPension, newExtra, newCapital } from '../js/core/cashflows.js';
+import { reportContent, markdown, printReport } from '../js/app/report.js';
+
+applyLanguage(new URLSearchParams(location.search).get('lang') ?? 'it');
+const today = { year: 2026, month: 12 };
+const plan = defaultPlan();
+plan.monthlySpending = 2_600;
+plan.pensions = [newPension('Pensione statale', 1_200, { year: 2057, month: 1 })];
+plan.extras = [newExtra('Auto', 20_000, false, { year: 2030, month: 6 }, 10), { ...newExtra('Eredità', 80_000, true, { year: 2045, month: 3 }), invest: true }];
+plan.otherCapital = [newCapital('Casa', 150_000, { year: 2050, month: 1 })];
+plan.phases = [{ id: 'P', start: { year: 2028, month: 1 }, end: { year: 2029, month: 6 }, percent: -0.3, isTotal: true }];
+const other = defaultPlan();
+const result = simulate(plan, today);
+const compared = [{ slot: 0, scenario: { id: 'S', name: 'Esempio', plan: other }, result: simulate(other, today) }];
+const stress = monteCarlo(plan, today, 1_000, 1);
+const content = reportContent({ plan, result, compared, name: 'Prova', today, stress, date: new Date(2026, 11, 19) });
+document.getElementById('markdown').textContent = markdown(content);
+window.print = () => {};                       // only lay it out: printing is up to whoever opens the page
+printReport(content, { result, symbol: plan.currency, compared, ownName: 'Prova' }, { stress, symbol: plan.currency, stopAge: result.stopAge });
+document.title = 'pronto';
+</script>
+</body>
+</html>

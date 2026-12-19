@@ -1,7 +1,8 @@
 // Checks the web maths against the Mac app's own results (tests/golden.json).
 // Used both from the command line (tests/run.sh) and from the page tests/index.html.
-import { decodePlan, nominalReturn } from '../js/core/plan.js';
+import { decodePlan, defaultPlan, nominalReturn } from '../js/core/plan.js';
 import { simulate } from '../js/core/simulator.js';
+import * as Book from '../js/core/scenarios.js';
 import { monteCarlo } from '../js/core/montecarlo.js';
 import { phaseMonths, phasePerYear, phaseInTotal, phaseProblems, suggestedPhase } from '../js/core/phases.js';
 import * as Money from '../js/core/money.js';
@@ -112,6 +113,95 @@ function checkFormats(one) {
   return group;
 }
 
+/**
+ * "Invest this money" exists only on the web, so the Mac has no result to compare with.
+ * Instead: things that must be true whatever the numbers.
+ */
+function checkInvestOption() {
+  const group = new Group('Plan: web only, "invest this money"');
+  const today = { year: 2026, month: 10 };
+  const base = () => Object.assign(defaultPlan(), {
+    birth: { year: 1975, month: 3 }, stopWork: { year: 2035, month: 6 }, endAge: 95,
+    invested: 300_000, cash: 15_000, taxRate: 0.26, realReturn: 0.035, inflation: 0.02,
+  });
+  const totals = (plan) => simulate(plan, today).points.map((p) => [p.cash, p.invested]);
+  const capital = (available, invest) => ({ id: 'C', name: 'c', amount: 80_000, available, invest });
+  const extra = (date, invest) => ({
+    id: 'E', name: 'e', amount: 80_000, isIncome: true, date, repeatYears: 0, hasEnd: false, end: date, invest,
+  });
+  const later = { year: 2040, month: 4 };
+
+  // 1. Capital already there and invested = having had it in "Invested" all along.
+  const had = base(); had.invested += 80_000;
+  const got = base(); got.otherCapital = [capital({ year: 2020, month: 1 }, true)];
+  group.same(totals(had), totals(got), 'already available');
+
+  // 2. An invested extra income and an invested capital on the same date are the same thing.
+  const asExtra = base(); asExtra.extras = [extra(later, true)];
+  const asCapital = base(); asCapital.otherCapital = [capital(later, true)];
+  group.same(totals(asCapital), totals(asExtra), 'income or capital');
+
+  // 3. With markets flat and no tax it makes no difference where the money sits…
+  const flat = (invest) => {
+    const plan = Object.assign(base(), { realReturn: 0, inflation: 0, taxRate: 0 });
+    plan.extras = [extra(later, invest)];
+    return simulate(plan, today);
+  };
+  group.same(flat(false).points.map((p) => Math.round(p.total * 1e4)), flat(true).points.map((p) => Math.round(p.total * 1e4)), 'flat markets');
+  // …but it does sit in investments, and shows as income of that year either way.
+  const at = (later.year - today.year) * 12 + (later.month - today.month) + 1;
+  // (that month's spending is then paid by selling, as the cash is not there: hence "nearly all")
+  const moved = flat(true).points[at].invested - flat(false).points[at].invested;
+  group.same(true, moved > 75_000 && moved <= 80_000, 'lands in invested');
+  group.same(flat(false).years.map((y) => y.income), flat(true).years.map((y) => y.income), 'income column');
+
+  // 4. With growing markets, investing it early leaves more at the end; an expense is never "invested".
+  const grow = (invest) => { const plan = base(); plan.extras = [extra({ year: 2027, month: 1 }, invest)]; return simulate(plan, today); };
+  group.same(true, grow(true).finalCapital > grow(false).finalCapital, 'investing early pays');
+  const spend = (invest) => { const plan = base(); plan.extras = [{ ...extra(later, invest), isIncome: false }]; return totals(plan); };
+  group.same(spend(false), spend(true), 'expenses ignore the option');
+  return group;
+}
+
+/** The Mac app's own test of the scenario book, step by step. */
+function checkScenarios() {
+  const group = new Group('Plan: scenarios (the Mac test, replayed)');
+  const yes = (what, name) => group.same(true, what, name);
+  const book = Book.newBook();
+  const plan = defaultPlan();
+  plan.cash = 1_000;
+
+  const base = Book.saveNew(book, 'Base', plan);
+  yes(Book.currentScenario(book).name === 'Base' && !Book.isModified(book, plan), 'saved');
+  plan.cash = 2_000;
+  yes(Book.isModified(book, plan), 'modified');
+  const rich = Book.saveNew(book, 'Rich', plan);                   // a new one: Base is untouched
+  yes(Book.scenario(book, base).plan.cash === 1_000 && book.scenarios.length === 2, 'base untouched');
+  plan.cash = 3_000;
+  Book.updateCurrent(book, plan);                                  // updates Rich only
+  yes(Book.scenario(book, rich).plan.cash === 3_000 && Book.scenario(book, base).plan.cash === 1_000, 'update');
+  yes(Book.openScenario(book, base).cash === 1_000 && book.currentID === base, 'open');
+  Book.rename(book, base, '  Basic ');
+  yes(Book.scenario(book, base).name === 'Basic', 'rename');
+
+  const extra = [1, 2].map((n) => Book.saveNew(book, `Extra ${n}`, plan));
+  Book.toggleCompare(book, rich); Book.toggleCompare(book, extra[0]); Book.toggleCompare(book, extra[1]);
+  yes(!Book.canToggleCompare(book, base), 'three at most');
+  Book.toggleCompare(book, extra[0]);
+  group.same([0, 2], Book.compared(book).map((one) => one.slot), 'the others keep their place');
+  yes(Book.canToggleCompare(book, base), 'room again');
+
+  // Closing and reopening the app keeps everything.
+  group.same(JSON.parse(JSON.stringify(book)), Book.decodeBook(JSON.parse(JSON.stringify(book))), 'reopened');
+
+  Book.deleteScenario(book, rich);
+  yes(!Book.scenario(book, rich) && !Book.isCompared(book, rich) && book.scenarios.length === 3, 'delete');
+  Book.deleteScenario(book, extra[1]);                             // it was the open one
+  yes(book.currentID === null, 'no longer open');
+  group.same('Scenario 3', Book.suggestedName(book, (n) => `Scenario ${n}`), 'suggested name');
+  return group;
+}
+
 /** Runs every check. `report(group)` is called as each one finishes. */
 export function runAll(golden, report = () => {}) {
   const groups = [];
@@ -125,6 +215,8 @@ export function runAll(golden, report = () => {}) {
     }
   };
   run(golden.simulations, checkSimulation);
+  run([null], checkInvestOption);
+  run([null], checkScenarios);
   run(golden.formats, checkFormats);
   run(golden.monteCarlo, checkMonteCarlo);
   return groups;

@@ -5,10 +5,18 @@ export default {
     'Your data': 'I tuoi dati',
     'Results': 'Risultati',
     'See the results': 'Vedi i risultati',
+    'Invest this money': 'Investi questi soldi',
+    'Joins your investments on that date.': 'Entra negli investimenti in quella data.',
+    'Already available: counted as invested today.': 'Già disponibile: conta come investito oggi.',
+    'Goes into your investments instead of cash.': 'Va negli investimenti invece che nella liquidità.',
   },
   es: {
     'Your data': 'Tus datos',
     'Results': 'Resultados',
     'See the results': 'Ver los resultados',
+    'Invest this money': 'Invertir este dinero',
+    'Joins your investments on that date.': 'Se suma a tus inversiones en esa fecha.',
+    'Already available: counted as invested today.': 'Ya disponible: cuenta como invertido hoy.',
+    'Goes into your investments instead of cash.': 'Va a tus inversiones en lugar de al efectivo.',
   },
 };

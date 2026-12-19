@@ -1,7 +1,9 @@
 // Remembers the plan between visits. Stays on this device; nothing goes online.
 import { defaultPlan, decodePlan, currencies } from '../core/plan.js';
+import { newBook, decodeBook } from '../core/scenarios.js';
 
 const KEY = 'fire.plan';
+const BOOK_KEY = 'fire.scenarios';
 
 /** The money sign of a few countries, to start with the right one where we offer it. */
 const symbolByRegion = {
@@ -29,4 +31,17 @@ export function loadPlan() {
 
 export function savePlan(plan) {
   try { localStorage.setItem(KEY, JSON.stringify(plan)); } catch { /* private mode or full: carry on */ }
+}
+
+export function loadBook() {
+  try {
+    const saved = localStorage.getItem(BOOK_KEY);
+    return saved ? decodeBook(JSON.parse(saved)) : newBook();
+  } catch {
+    return newBook();
+  }
+}
+
+export function saveBook(book) {
+  try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch { /* as above */ }
 }

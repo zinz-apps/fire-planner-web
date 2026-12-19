@@ -28,3 +28,25 @@ export function verdict(result, plan) {
   if (result.depletion) return L('Lasts until age %lld', Math.trunc(result.depletion.age));
   return L('%@ at age %lld', Money.compact(result.finalCapital, plan.currency), plan.endAge);
 }
+
+/** "Lasts until age 79" or "$503k at age 100", for one case of the stress test. */
+export function ending(one, plan) {
+  if (one.depletionAge !== null) return L('Lasts until age %lld', Math.trunc(one.depletionAge));
+  return L('%@ at age %lld', Money.compact(one.finalCapital, plan.currency), plan.endAge);
+}
+
+export function successHeadline(stress, plan) {
+  return L('In %@ of cases your capital lasts to age %lld', Money.percent(stress.successRate, 0), plan.endAge);
+}
+
+/** How the plan on screen is called next to the compared ones, and in the report. */
+export function ownName(name, isModified) {
+  if (name === null || name === undefined) return L('This plan');
+  return isModified ? L('%@ (edited)', name) : name;
+}
+
+/** "-30% total" or "0% per year": how a market phase is named on the chart. */
+export function phaseLabel(phase) {
+  const amount = Money.percentTidy(phase.percent);
+  return phase.isTotal ? L('%@ total', amount) : L('%@ per year', amount);
+}
