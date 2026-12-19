@@ -103,11 +103,16 @@ in PDF e in Markdown) chiedono il permesso a `canUse("…")` in `js/pro.js`, che
 Una funzione Pro nuova deve passare da `canUse` prima di fare qualsiasi cosa.
 
 ## Pubblicazione
-Alla fine tutto va su GitHub: `https://github.com/zinz-apps/fire-planner-web.git`.
+- Codice: `https://github.com/zinz-apps/fire-planner-web` (pubblico, ramo `main`).
+- App: `https://zinz-apps.github.io/fire-planner-web/` (GitHub Pages, serve la cartella principale di
+  `main`). Pubblico perché Pages gratis lo richiede; scelta dell'utente.
+- Per pubblicare una modifica: `python3 tools/make-offline.py`, `tests/run.sh`, commit, push. Pages
+  si ricostruisce da solo in circa un minuto; i dispositivi prendono la versione nuova alla riapertura.
+- Push solo quando l'utente lo chiede.
 
 ## Non committare
 `tools/golden/.build/`, `tools/golden/FIRECore` (collegamento all'app Mac), già in `.gitignore`.
-Repository git solo locale (ramo `main`), niente ancora su GitHub. Commit e push solo quando l'utente lo chiede.
+Commit e push solo quando l'utente lo chiede.
 
 ## Stato attuale (19 dic 2026)
 Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successivo.
@@ -135,6 +140,10 @@ Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successiv
    Controllato: PDF generato da Chrome sul Mac (3 pagine, corretto). Non provati: stampa/PDF e
    condivisione del Markdown su iPhone e Android veri; Monte Carlo su un telefono lento.
    Passi 3 e 4 salvati (commit locale), provati dall'utente su Android.
-5. **In corso.** Fatto: icona, manifest, copia offline (provato: a server spento l'app si apre e il
-   Monte Carlo funziona). Da fare: scegliere dove ospitarla (serve un indirizzo https), pubblicare,
-   provare l'installazione vera su Android e iPhone. Niente ancora su GitHub.
+5. **Fatto e pubblicato:** icona, manifest, copia offline, repository GitHub e sito su GitHub Pages.
+   Controllato sul sito vero con Chrome sul Mac: l'app si apre, la copia offline si attiva (33 file).
+   Da provare dall'utente: installazione su Android e iPhone, uso senza rete, PDF e condivisione
+   del Markdown sul telefono.
+
+Rimasto fuori: la spunta «Investi questi soldi» e la sezione Monte Carlo nel report esistono solo sul
+web (da portare sull'app Mac); PDF con un tocco solo invece della stampa; dominio proprio.
