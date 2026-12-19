@@ -157,3 +157,10 @@ $('export-markdown').addEventListener('click', () => {
 applyLanguage(savedLanguage());
 showTab('inputs');
 rebuild();
+
+// Keep a copy of the app on the device, so it opens with no connection.
+// Only on the real site (https): while developing, a kept copy would hide every change.
+// To try it on this computer, add ?offline to the address.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('offline'))) {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* the app works anyway, just not offline */ });
+}

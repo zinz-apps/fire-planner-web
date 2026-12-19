@@ -32,6 +32,8 @@ File semplici: niente da installare, niente da "costruire".
   `report.js` (report: contenuto, Markdown, PDF), `wording.js` (frasi), `storage.js` (salvataggio sul
   dispositivo), `dom.js` (attrezzi e icone). Aspetto in `css/app.css` (in fondo: il report su carta).
 - `js/pro.js` — il cancello delle funzioni Pro (vedi sotto).
+- Installabile e offline: `manifest.webmanifest`, `icons/` (disegnate da `swift tools/make-icons.swift`),
+  `sw.js` (la copia dell'app sul dispositivo; **mai a mano**, lo scrive `python3 tools/make-offline.py`).
 - `tests/` — il confronto con il Mac: `golden.json` (i risultati del Mac), `compare.js` (il confronto),
   `index.html` (la pagina «UGUALE / DIVERSO»), `report.html` (un report di prova: stampandola si vede il PDF).
 - `tools/golden/` — fa produrre al calcolo vero del Mac i risultati dei piani di prova.
@@ -79,6 +81,14 @@ File semplici: niente da installare, niente da "costruire".
 - Schermata: sotto i 900 px una colonna con due schede in basso («I tuoi dati», «Risultati») e in cima
   ai dati la riga di esito sempre visibile; sopra, due colonne come sul Mac. Ogni modifica passa da
   `app.change()` (salva e ridisegna). I campi non si ricostruiscono mentre si scrive: `sync()`.
+- **Dopo qualsiasi modifica ai file dell'app e prima di pubblicare: `python3 tools/make-offline.py`.**
+  Riscrive `sw.js` con l'elenco dei file e una «versione» calcolata dal contenuto; è la versione
+  nuova che fa scaricare l'aggiornamento ai dispositivi. Se si dimentica, chi ha l'app installata
+  resta alla vecchia. `tests/run.sh` avvisa se `sw.js` non è aggiornato.
+- La copia offline si attiva solo su `https` (il sito vero). In locale non c'è, così le modifiche si
+  vedono subito; per provarla: `http://localhost:8123/?offline` (poi cancellare i dati del sito).
+- Icona: la fiamma è disegnata a mano; quella del Mac usa un simbolo Apple che non può uscire dalle
+  piattaforme Apple.
 - Niente deve allargare la pagina oltre lo schermo: su Android una barra in alto troppo larga ha
   spinto fuori la scheda «Risultati» e il menu lingua. Provare sempre a 360 e 320 px di larghezza, in
   inglese con lingua «Automatic (system)» (il testo più lungo). Sotto i 620 px la barra ha solo icone.
@@ -125,4 +135,6 @@ Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successiv
    Controllato: PDF generato da Chrome sul Mac (3 pagine, corretto). Non provati: stampa/PDF e
    condivisione del Markdown su iPhone e Android veri; Monte Carlo su un telefono lento.
    Passi 3 e 4 salvati (commit locale), provati dall'utente su Android.
-5. Da fare: installabile e offline, poi pubblicazione su GitHub (decidere dove ospitarla).
+5. **In corso.** Fatto: icona, manifest, copia offline (provato: a server spento l'app si apre e il
+   Monte Carlo funziona). Da fare: scegliere dove ospitarla (serve un indirizzo https), pubblicare,
+   provare l'installazione vera su Android e iPhone. Niente ancora su GitHub.
