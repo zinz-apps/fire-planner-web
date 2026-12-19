@@ -1,0 +1,4 @@
+.DS_Store
+tools/golden/.build/
+tools/golden/FIRECore
+tools/golden/golden.tmp

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRE Planner Web — confronto con l'app Mac</title>
+<style>
+  :root { color-scheme: light dark; --ok: #1a7f37; --bad: #cf222e; --soft: #6b7280; --line: #8884; }
+  body { font: 16px/1.45 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.35rem; margin: 0 0 4px; }
+  p { margin: 6px 0; color: var(--soft); }
+  #verdict { font-size: 1.15rem; font-weight: 600; padding: 14px 16px; border-radius: 12px; margin: 16px 0;
+             border: 1px solid var(--line); color: inherit; }
+  #verdict.ok { border-color: var(--ok); color: var(--ok); }
+  #verdict.bad { border-color: var(--bad); color: var(--bad); }
+  h2 { font-size: 1rem; margin: 22px 0 4px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .mark { font-weight: 700; min-width: 5.2em; color: var(--ok); }
+  li.bad .mark { color: var(--bad); }
+  li.soft .mark, li.soft pre { color: var(--soft); }
+  .name { flex: 1; }
+  .count { color: var(--soft); font-size: .85rem; white-space: nowrap; }
+  pre { white-space: pre-wrap; font-size: .8rem; color: var(--bad); margin: 4px 0 0; }
+</style>
+</head>
+<body>
+<h1>Il web fa gli stessi conti del Mac?</h1>
+<p>Questa pagina rifà nel tuo browser i calcoli di alcuni piani di prova e li confronta, numero per numero,
+   con i risultati prodotti dall'app Mac.</p>
+<div id="verdict">Sto calcolando…</div>
+<h2>Piani</h2><ul id="plans"></ul>
+<h2>Stress test (Monte Carlo)</h2><ul id="stress"></ul>
+<h2>Numeri e date nelle lingue</h2>
+<p>Inglese, italiano e spagnolo «di casa» devono essere uguali al Mac. Per le altre combinazioni di lingua e Paese
+   ogni browser segue le sue tabelle: «QUASI» segnala piccole differenze di scrittura (non di calcolo).</p>
+<ul id="formats"></ul>
+
+<script type="module">
+import { runAll } from './compare.js';
+
+const lists = {
+  'Plan': document.getElementById('plans'),
+  'Stress test': document.getElementById('stress'),
+  'Numbers and dates': document.getElementById('formats'),
+};
+const verdict = document.getElementById('verdict');
+
+try {
+  const golden = await (await fetch('./golden.json')).json();
+  let checks = 0, failed = 0;
+  const groups = runAll(golden, (group) => {
+    checks += group.checks;
+    if (!group.ok && !group.soft) failed++;
+    const [kind, ...rest] = group.name.split(': ');
+    const item = document.createElement('li');
+    if (!group.ok) item.className = group.soft ? 'soft' : 'bad';
+    const text = document.createElement('div');
+    text.className = 'name';
+    text.textContent = rest.join(': ');
+    if (!group.ok) {
+      const detail = document.createElement('pre');
+      detail.textContent = group.failures.slice(0, 6).join('\n')
+        + (group.failures.length > 6 ? `\n… e altre ${group.failures.length - 6}` : '');
+      text.append(detail);
+    }
+    const mark = Object.assign(document.createElement('span'), { className: 'mark', textContent: group.ok ? 'UGUALE' : group.soft ? 'QUASI' : 'DIVERSO' });
+    const count = Object.assign(document.createElement('span'), {
+      className: 'count', textContent: `${group.checks.toLocaleString('it-IT')} valori`,
+    });
+    item.append(mark, text, count);
+    lists[kind].append(item);
+  });
+  window.testSummary = { groups: groups.length, failed, checks, exact: groups.reduce((n, g) => n + g.exact, 0),
+                         worst: Math.max(...groups.map((g) => g.worst)), ms: groups.reduce((n, g) => n + g.ms, 0) };
+  verdict.className = failed === 0 ? 'ok' : 'bad';
+  verdict.textContent = failed === 0
+    ? `Tutto uguale al Mac: ${checks.toLocaleString('it-IT')} valori controllati.`
+    : `Attenzione: ${failed} gruppi su ${groups.length} danno risultati diversi dal Mac.`;
+} catch (error) {
+  verdict.className = 'bad';
+  verdict.textContent = 'Non riesco a fare il confronto: ' + error.message;
+}
+</script>
+</body>
+</html>
