@@ -124,5 +124,5 @@ Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successiv
    confronto e riepilogo dello stress test), cancello Pro.
    Controllato: PDF generato da Chrome sul Mac (3 pagine, corretto). Non provati: stampa/PDF e
    condivisione del Markdown su iPhone e Android veri; Monte Carlo su un telefono lento.
-   Passi 3 e 4 non ancora salvati (commit).
+   Passi 3 e 4 salvati (commit locale), provati dall'utente su Android.
 5. Da fare: installabile e offline, poi pubblicazione su GitHub (decidere dove ospitarla).
