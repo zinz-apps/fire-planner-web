@@ -461,8 +461,15 @@ html, body { max-width: 100%; overflow-x: clip; }
 .coffee:hover, .coffee:focus-visible { background: var(--field); color: var(--text); }
 .coffee img { display: block; }
 @media (max-width: 620px) {
-  /* Just the icon: its name is in the tooltip. */
-  .coffee span { display: none; }
-  .coffee { padding: 0 8px; }
+  /* On a phone the words stay, small and on two lines, so they fit beside the name. */
+  .coffee { padding: 0 4px; gap: 5px; }
+  .coffee span { display: block; white-space: normal; max-width: 5.6em; font-size: 0.72rem; line-height: 1.1; }
+  .bar { gap: 4px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .bar h1 { font-size: 1.05rem; }
   .bar-actions { gap: 0; }
+  .bar-button { min-width: 36px; padding: 0 6px; }
+}
+@media (max-width: 349px) {
+  /* A very narrow phone: just the icon; its name is in the tooltip. */
+  .coffee span { display: none; }
 }
