@@ -31,6 +31,8 @@ File semplici: niente da installare, niente da "costruire".
   (grafico e ventaglio), `stress.js` + `stress-worker.js` (Monte Carlo calcolato in sottofondo),
   `report.js` (report: contenuto, Markdown, PDF), `wording.js` (frasi), `storage.js` (salvataggio sul
   dispositivo), `dom.js` (attrezzi e icone). Aspetto in `css/app.css` (in fondo: il report su carta).
+- Guida (pulsante «?»): `js/app/guide.js`, testi in `js/i18n/guide.js` (solo web, tre lingue con le
+  stesse chiavi). I numeri dell'esempio li calcola il motore vero all'apertura, non sono scritti a mano.
 - `js/pro.js` — il cancello delle funzioni Pro (vedi sotto).
 - Installabile e offline: `manifest.webmanifest`, `icons/` (disegnate da `swift tools/make-icons.swift`),
   `sw.js` (la copia dell'app sul dispositivo; **mai a mano**, lo scrive `python3 tools/make-offline.py`).
@@ -116,36 +118,16 @@ Una funzione Pro nuova deve passare da `canUse` prima di fare qualsiasi cosa.
 `tools/golden/.build/`, `tools/golden/FIRECore` (collegamento all'app Mac), già in `.gitignore`.
 Commit e push solo quando l'utente lo chiede.
 
-## Stato attuale (19 dic 2026)
-Piano in 5 passi, uno alla volta, ognuno provato dall'utente prima del successivo.
-1. **Fatto e salvato (commit):** il calcolo, uguale al Mac. 10 piani di prova, 7 stress test,
-   9 combinazioni lingua/Paese: circa 49.600 valori confrontati. Calcoli uguali sia nel motore di
-   Safari sia in quello di Chrome (differenze solo dalla tredicesima cifra in poi). In Chrome due
-   combinazioni di formato (en_GB, en_IT) sono «QUASI»: tabelle del browser, non errori nostri.
-   Stress test da 1.000 casi in circa un decimo di secondo sul Mac.
-   Non ancora ricopiato: `Scenarios` (arriva col passo 4).
-2. **Fatto, provato dall'utente sul telefono e salvato (commit):** schermata base. Dati, riga di
-   esito, tre numeri chiave, grafico (dito o mouse per leggere un mese), tabella anno per anno,
-   3 lingue + automatica, «Torna all'esempio» con conferma, salvataggio automatico, chiaro/scuro.
-3. **Fatto, da provare dall'utente:** fasi di mercato, pensioni, entrate e spese extra, altro capitale
-   (liste in `inputs.js`, `listSection`: una scheda per voce, «Aggiungi…», cestino). Stesso ordine
-   del Mac: altro capitale dopo «Cosa hai oggi»; fasi, pensioni ed extra dopo le ipotesi. Sul grafico
-   fasce delle fasi e segni ◆ ▲ ■ con legenda; nel riquadro del mese anche eventi vicini e fase.
-   Diverso dal Mac: accanto alla % della fase c'è un pulsante «±» (il tastierino del telefono non ha
-   il meno) e «Totale / All'anno» sta su una riga sua.
-   Aggiunta su richiesta la spunta «Investi questi soldi» (vedi regole).
-   Provato solo nell'anteprima (Chrome).
-4. **Fatto, da provare dall'utente:** scenari in cima ai dati (salva, aggiorna, riapri con conferma,
-   rinomina, elimina, spunta per confrontare fino a 3 curve), selettore Piano / Monte Carlo (ventaglio,
-   tre casi, cursore oscillazione, Ricalcola), «Esporta report» in PDF e Markdown (con scenari a
-   confronto e riepilogo dello stress test), cancello Pro.
-   Controllato: PDF generato da Chrome sul Mac (3 pagine, corretto). Non provati: stampa/PDF e
-   condivisione del Markdown su iPhone e Android veri; Monte Carlo su un telefono lento.
-   Passi 3 e 4 salvati (commit locale), provati dall'utente su Android.
-5. **Fatto e pubblicato:** icona, manifest, copia offline, repository GitHub e sito su GitHub Pages.
-   Controllato sul sito vero con Chrome sul Mac: l'app si apre, la copia offline si attiva (33 file).
-   Da provare dall'utente: installazione su Android e iPhone, uso senza rete, PDF e condivisione
-   del Markdown sul telefono.
-
-Rimasto fuori: la spunta «Investi questi soldi» e la sezione Monte Carlo nel report esistono solo sul
-web (da portare sull'app Mac); PDF con un tocco solo invece della stampa; dominio proprio.
+## Stato attuale (20 dic 2026)
+I 5 passi del piano sono fatti e l'app è pubblicata; l'utente l'ha provata su Android.
+- Calcolo uguale al Mac (circa 53.400 valori confrontati da `tests/run.sh`), schermata base, liste
+  (fasi, pensioni, extra, altro capitale), scenari con confronto, Monte Carlo, export PDF e Markdown,
+  cancello Pro, installabile e offline.
+- Aggiunte dopo: link «Offrimi un caffè» accanto al titolo; Guida in sei parti con esempio pratico
+  (fatta, provata solo nell'anteprima, **non ancora salvata né pubblicata**).
+- Diverso dal Mac, da portare là: spunta «Investi questi soldi», sezione Monte Carlo nel report, Guida.
+- Mai provati su dispositivi veri: installazione e uso offline su iPhone, stampa/PDF e condivisione
+  del Markdown sul telefono, Monte Carlo su un telefono lento.
+- Idee rimaste fuori: PDF con un tocco invece della stampa, dominio proprio, sblocco Pro a pagamento.
+- In arrivo, in un altro progetto: app Android nativa (`/Users/zinz/Dev/fire-planner-android`) con
+  AdMob e acquisto Pro; userà `tests/golden.json` di questo progetto per il confronto dei calcoli.

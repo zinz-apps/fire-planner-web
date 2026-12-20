@@ -53,6 +53,8 @@ const icons = {
     s('rect', { x: 4, y: 4, width: 16, height: 16, rx: 3, ...line }),
     ...[[8.500, 8.500], [15.500, 8.500], [12, 12], [8.500, 15.500], [15.500, 15.500]].map(([cx, cy]) => s('circle', { cx, cy, r: 1.200, fill: 'currentColor' })),
   ],
+  help: () => [s('circle', { cx: 12, cy: 12, r: 9, ...line }), s('path', { d: 'M9.500 9.700a2.500 2.500 0 1 1 3.700 2.200c-.800.500-1.200 1-1.200 1.800', ...line }), s('circle', { cx: 12, cy: 16.800, r: 1.100, fill: 'currentColor' })],
+  close: () => [s('path', { d: 'M6 6l12 12M18 6 6 18', ...line })],
   chevron: () => [s('path', { d: 'M9 6l6 6-6 6', ...line })],
 };
 

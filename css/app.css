@@ -462,14 +462,39 @@ html, body { max-width: 100%; overflow-x: clip; }
 .coffee img { display: block; }
 @media (max-width: 620px) {
   /* On a phone the words stay, small and on two lines, so they fit beside the name. */
-  .coffee { padding: 0 4px; gap: 5px; }
-  .coffee span { display: block; white-space: normal; max-width: 5.6em; font-size: 0.72rem; line-height: 1.1; }
+  .bar-title { gap: 4px; }
+  .coffee { padding: 0 2px; gap: 4px; }
+  .coffee span { display: block; white-space: normal; max-width: 5.4em; font-size: 0.68rem; line-height: 1.1; }
   .bar { gap: 4px; padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
   .bar h1 { font-size: 1.05rem; }
   .bar-actions { gap: 0; }
-  .bar-button { min-width: 36px; padding: 0 6px; }
+  .bar h1 { font-size: 1rem; }
+  .bar-button { min-width: 33px; padding: 0 3px; }
 }
-@media (max-width: 349px) {
+@media (max-width: 359px) {
   /* A very narrow phone: just the icon; its name is in the tooltip. */
   .coffee span { display: none; }
 }
+
+/* ---------- The Guide: a panel that scrolls, closed by ✕, Esc or a click outside ---------- */
+
+dialog.sheet {
+  width: min(94vw, 640px); max-height: min(88dvh, 760px); padding: 0;
+  overflow: hidden; display: none; flex-direction: column;
+}
+dialog.sheet[open] { display: flex; }
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 10px 12px 20px; border-bottom: 1px solid var(--border);
+}
+.sheet-head h2 { margin: 0; font-size: 1.15rem; }
+.sheet-body { overflow-y: auto; padding: 6px 20px 22px; -webkit-overflow-scrolling: touch; }
+.sheet-body h3 { font-size: 1rem; margin: 18px 0 6px; }
+.sheet-body p { margin: 0 0 8px; color: var(--text); line-height: 1.5; }
+.sheet-body ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+.sheet-body li { margin-bottom: 5px; }
+.guide-example { padding: 12px 14px; margin: 4px 0 12px; background: var(--field); }
+.guide-example ul { margin-bottom: 10px; }
+.sheet-body .guide-label { color: var(--secondary); font-size: 0.85rem; margin-bottom: 2px; }
+.sheet-body .guide-result { font-weight: 600; margin-bottom: 2px; }
+.sheet-body .guide-foot { margin: 18px 0 0; color: var(--secondary); }

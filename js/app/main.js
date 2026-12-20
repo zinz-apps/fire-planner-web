@@ -12,6 +12,7 @@ import { reportContent, saveMarkdown, printReport } from './report.js';
 import { stressNow } from './stress.js';
 import { canUse } from '../pro.js';
 import { fillCoffeeLink } from './coffee.js';
+import { buildGuide, G } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const main = $('app');
@@ -50,6 +51,7 @@ const app = {
 
 let inputs = null;
 let results = null;
+let guide = null;
 let shown = null;   // what is on screen right now, for the report
 
 function refresh() {
@@ -83,6 +85,10 @@ function rebuild() {
   $('reset').title = L('Start again from the example plan');
   $('export').replaceChildren(icon('share', 18), h('span', {}, L('Export report')));
   $('export').title = L('Save a report of this plan as a file');
+
+  $('help').replaceChildren(icon('help', 18), h('span', {}, G('button')));
+  $('help').title = G('button');
+  guide = buildGuide($('guide'), app);
 
   $('language').replaceChildren(...languages.map((language) =>
     h('option', { value: language.id }, language.ownName ?? L('Automatic (system)'))));
@@ -124,6 +130,8 @@ $('language').addEventListener('change', () => {
   applyLanguage($('language').value);
   rebuild();
 });
+
+$('help').addEventListener('click', () => guide.open());
 
 $('reset').addEventListener('click', () => $('confirm').showModal());
 $('confirm-cancel').addEventListener('click', () => $('confirm').close());

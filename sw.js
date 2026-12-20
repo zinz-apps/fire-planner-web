@@ -2,7 +2,7 @@
 //
 // Keeps a copy of the whole app on the device, so it opens with no connection.
 // The copy is replaced as one piece whenever VERSION changes, never file by file.
-const VERSION = '5fea044048ac';
+const VERSION = 'e35082a810f3';
 const CACHE = `fire-planner-${VERSION}`;
 const FILES = [
   './',
@@ -16,6 +16,7 @@ const FILES = [
   './js/app/chart.js',
   './js/app/coffee.js',
   './js/app/dom.js',
+  './js/app/guide.js',
   './js/app/inputs.js',
   './js/app/main.js',
   './js/app/report.js',
@@ -35,6 +36,7 @@ const FILES = [
   './js/core/simulator.js',
   './js/core/yearmonth.js',
   './js/i18n/extra.js',
+  './js/i18n/guide.js',
   './js/i18n/lang.js',
   './js/i18n/strings.js',
   './js/pro.js',
