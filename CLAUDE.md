@@ -95,7 +95,7 @@ File semplici: niente da installare, niente da "costruire".
 - Mai passare `condizione && elemento` direttamente a `replaceChildren`: se è falso scrive «false»
   sulla pagina. Usare `h(...)`, che lo scarta, o `.filter(Boolean)`.
 - Nessuno script o file caricato da fuori, mai. L'unico link esterno è «Offrimi un caffè» (Ko-fi,
-  `js/app/coffee.js`, icona locale): in alto accanto al titolo; sotto i 620 px solo la tazzina.
+  `js/app/coffee.js`, con l'icona dell'app): in alto accanto al titolo; sotto i 620 px solo l'icona.
 - Interfaccia "for dummies": pulita, comoda da computer e da telefono in verticale.
 
 ## Predisposizione Pro

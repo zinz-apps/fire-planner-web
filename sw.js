@@ -2,13 +2,12 @@
 //
 // Keeps a copy of the whole app on the device, so it opens with no connection.
 // The copy is replaced as one piece whenever VERSION changes, never file by file.
-const VERSION = '1c0167e85613';
+const VERSION = '0b6813ecabc3';
 const CACHE = `fire-planner-${VERSION}`;
 const FILES = [
   './',
   './css/app.css',
   './icons/apple-touch-icon.png',
-  './icons/coffee.png',
   './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
