@@ -11,6 +11,7 @@ import * as Wording from './wording.js';
 import { reportContent, saveMarkdown, printReport } from './report.js';
 import { stressNow } from './stress.js';
 import { canUse } from '../pro.js';
+import { fillCoffeeLink } from './coffee.js';
 
 const $ = (id) => document.getElementById(id);
 const main = $('app');
@@ -75,6 +76,8 @@ function refresh() {
 /** Writes every text again (first time, new language) and redraws. */
 function rebuild() {
   document.title = 'FIRE Planner';
+
+  fillCoffeeLink($('coffee'));
 
   $('reset').replaceChildren(icon('reset', 18), h('span', {}, L('Reset to example')));
   $('reset').title = L('Start again from the example plan');

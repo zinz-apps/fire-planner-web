@@ -2,3 +2,6 @@
 tools/golden/.build/
 tools/golden/FIRECore
 tools/golden/golden.tmp
+
+# The big original of the coffee cup: the app uses icons/coffee.png
+cofee.webp

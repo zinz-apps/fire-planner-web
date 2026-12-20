@@ -40,8 +40,8 @@ File semplici: niente da installare, niente da "costruire".
 
 ## Provare e controllare
 - `tests/run.sh` → confronto veloce da terminale (usa il motore di Safari già presente su macOS).
-- L'app: anteprima `fire-planner-web` → `http://localhost:8123/`. Sul telefono (stessa Wi-Fi):
-  `python3 -m http.server 8124` nella cartella del progetto, poi `http://<indirizzo del Mac>:8124`.
+- L'app: anteprima `fire-planner-web` → `http://localhost:8123/` (usa `tools/serve.py`, che vieta al
+  browser di tenere copie vecchie). Telefono, stessa Wi-Fi: `python3 tools/serve.py 8124 --wifi`.
 - Pagina di prova: avviare l'anteprima `fire-planner-web` (`.claude/launch.json`, porta 8123) e
   aprire `http://localhost:8123/tests/`. Serve un piccolo server: aprendo il file con doppio clic non parte.
 - `tools/golden/make.sh` → rigenera `tests/golden.json` dall'app Mac. Da rilanciare se il calcolo del
@@ -94,6 +94,8 @@ File semplici: niente da installare, niente da "costruire".
   inglese con lingua «Automatic (system)» (il testo più lungo). Sotto i 620 px la barra ha solo icone.
 - Mai passare `condizione && elemento` direttamente a `replaceChildren`: se è falso scrive «false»
   sulla pagina. Usare `h(...)`, che lo scarta, o `.filter(Boolean)`.
+- Nessuno script o file caricato da fuori, mai. L'unico link esterno è «Offrimi un caffè» (Ko-fi,
+  `js/app/coffee.js`, icona locale): in alto accanto al titolo; sotto i 620 px solo la tazzina.
 - Interfaccia "for dummies": pulita, comoda da computer e da telefono in verticale.
 
 ## Predisposizione Pro

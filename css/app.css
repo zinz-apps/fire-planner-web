@@ -449,3 +449,20 @@ html, body { max-width: 100%; overflow-x: clip; }
   .language { position: relative; }
   .language select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
 }
+
+/* ---------- "Buy me a coffee": a quiet link next to the app's name ---------- */
+
+.bar-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.coffee {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 10px; border-radius: 18px;
+  color: var(--secondary); font-size: 0.85rem; text-decoration: none; white-space: nowrap;
+}
+.coffee:hover, .coffee:focus-visible { background: var(--field); color: var(--text); }
+.coffee img { display: block; }
+@media (max-width: 620px) {
+  /* Just the cup: its name is in the tooltip. */
+  .coffee span { display: none; }
+  .coffee { padding: 0 8px; }
+  .bar-actions { gap: 0; }
+}
